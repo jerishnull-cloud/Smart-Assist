@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SmartAssist · Chat and voice</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preload" as="image" href="/static/twilight.png">
+  <script defer src="/static/voice.js"></script>
+  <script defer src="/static/app.js"></script>
+</head>
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true"><use href="#i-{{name}}"></use></svg>
+{%- endmacro %}
+{% macro orb() -%}
+<span class="sphere" aria-hidden="true">
+  <img src="/static/orb.png" alt="" draggable="false">
+  <span class="equalizer">{% for n in range(7) %}<i></i>{% endfor %}</span>
+</span>
+{%- endmacro %}
+<body>
+  {% include 'icons.html' %}
+  <div class="backdrop" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="tools">
+      <button id="menu-toggle" class="glass round" aria-label="Conversation history" aria-haspopup="dialog" title="Conversation history">{{ icon('panel') }}</button>
+      <a href="/" class="brand"><img src="/static/mark.svg" alt="">SmartAssist</a>
+    </div>
+    <div class="tools">
+      <span id="mode-pill" class="glass">Connecting…</span>
+      <button id="theme-toggle" class="glass round" title="Light mode" aria-label="Light mode">{{ icon('sun') }}</button>
+      <button id="new-chat" class="glass round" title="New chat (Alt+N)" aria-label="New chat">{{ icon('compose') }}</button>
+    </div>
+  </header>
+  <dialog id="sidebar" class="glass drawer" aria-labelledby="history-heading">
+    <div class="drawer-head">
+      <h2 id="history-heading">Chat history</h2>
+      <button class="round" id="close-sidebar" aria-label="Close history">{{ icon('close') }}</button>
+    </div>
+    <button class="glass drawer-new" id="drawer-new">{{ icon('compose') }}New chat <kbd>Alt N</kbd></button>
+    <label class="search">{{ icon('search') }}<input id="search" type="search" placeholder="Search chats" aria-label="Search conversations"></label>
+    <div class="history-label">Conversations <span id="chat-count">0</span></div>
+    <nav id="chat-list" aria-label="Conversations"></nav>
+  </dialog>
+  <main>
+    <section class="welcome" id="welcome">
+      <button class="orb-button" id="open-voice" aria-label="Open voice assistant" title="Start voice chat">{{ orb() }}</button>
+      <h1>How can I help you?</h1>
+      <p id="intro">Tap the orb to talk, or type a message below.</p>
+      <div class="suggestions">
+        <button class="glass suggestion" data-prompt="Explain Python lists in simple words">{{ icon('code') }}Explain code</button>
+        <button class="glass suggestion" data-prompt="Help me draft an email to my internship mentor asking for project feedback">{{ icon('mail') }}Write an email</button>
+        <button class="glass suggestion" data-prompt="Help me make a simple study plan">{{ icon('book') }}Study plan</button>
+      </div>
+    </section>
+    <section id="thread" class="thread glass" aria-label="Current conversation" hidden>
+      <div class="thread-head">
+        <h2 id="chat-title">New chat</h2>
+        <button class="round" id="export-chat" title="Download conversation" aria-label="Export conversation">{{ icon('export') }}</button>
+        <button class="round" id="delete-chat" title="Delete conversation" aria-label="Delete conversation">{{ icon('trash') }}</button>
+      </div>
+      <div id="messages" role="log" aria-live="polite" aria-label="Chat messages" tabindex="0"></div>
+    </section>
+    <footer class="composer-area">
+      <div class="glass notice" id="notice" role="status" hidden></div>
+      <form id="chat-form" class="composer glass">
+        <textarea id="message-input" rows="1" maxlength="4000" placeholder="Ask SmartAssist anything…" aria-label="Your message"></textarea>
+        <div id="dictation" hidden>
+          <button class="round" type="button" id="cancel-dictation" title="Cancel dictation" aria-label="Cancel dictation">{{ icon('close') }}</button>
+          <span id="record-state" role="status"></span>
+          <time id="record-clock"></time>
+        </div>
+        <button class="round" type="button" id="mic" aria-label="Dictate a message" title="Dictate a message">{{ icon('mic') }}</button>
+        <button class="round accent" type="button" id="voice-button" aria-label="Voice chat" title="Voice chat">{{ icon('wave') }}</button>
+        <button class="round accent" type="submit" id="send-button" aria-label="Send message" title="Send message" hidden>{{ icon('send') }}</button>
+      </form>
+      <small id="footer-hint">SmartAssist can make mistakes. Check important info.</small>
+    </footer>
+  </main>
+  <dialog id="voice" class="glass voice" aria-labelledby="voice-title">
+    <div class="drawer-head">
+      <h2 id="voice-title">{{ icon('wave') }}Voice chat</h2>
+      <button class="round" id="close-voice" title="Exit voice chat" aria-label="Exit voice chat">{{ icon('close') }}</button>
+    </div>
+    <div class="voice-body">
+      {{ orb() }}
+      <h3 id="voice-state" role="status">Ready to talk</h3>
+      <div id="voice-text" aria-live="polite"></div>
+    </div>
+    <button class="glass voice-action" id="voice-action">{{ icon('mic') }}Start talking</button>
+    <small id="voice-info"></small>
+  </dialog>
+</body>
+</html>
